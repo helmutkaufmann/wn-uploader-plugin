@@ -703,3 +703,7 @@ MIT License. See [LICENSE](LICENSE) for details.
 Küssnacht am Rigi, Switzerland  
 [mercator.li](https://mercator.li)  
 software@mercator.li
+
+## Rate limits
+
+Upload requests are limited per internet address and per form. Change `uploads_per_address` and `uploads_per_form` in `config/config.php`.

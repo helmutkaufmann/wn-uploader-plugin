@@ -20,3 +20,4 @@
 00.90.1:
     - 'Refuse uploads a browser or server would run.'
 00.90.2: "Show only harmless file types in the browser; protect the backend screens."
+00.90.3: "Rate limits."

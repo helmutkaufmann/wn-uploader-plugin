@@ -45,6 +45,10 @@ try {
     $form->forceFill(['restricted' => false, 'end_date' => now()->subHour()])->forceSave();
     t('closed window', $send('a.pdf') === 403);
 
+    $form->forceFill(['end_date' => now()->addDay()])->forceSave();
+    config(['mercator.uploader::uploads_per_address' => 1]);
+    t('too many uploads', $send('a.pdf') === 429);
+
     t('only the allowed file is on disk', count(Storage::disk('local')->files("media/$dir")) === 1);
 } finally {
     DB::rollBack();

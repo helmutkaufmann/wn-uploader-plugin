@@ -4,6 +4,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\RateLimiter;
 use Mercator\Uploader\Models\UploadForm;
 use Mercator\Uploader\Models\UploadUser;
 use Mercator\Uploader\Models\UploadedFile;
@@ -71,6 +72,21 @@ class FrontendRoutes
         $form = UploadForm::where("form_id", $formToken)->first();
         if (!$form) {
             return response()->json(["error" => "Invalid upload form $formToken"], 404);
+        }
+
+        // Limits against filling the disk. They are generous because the guests of one
+        // event often share an internet address.
+        $limits = [
+            "mercator.uploader.ip.{$form->form_id}." . sha1((string) request()->ip())
+                => [(int) config("mercator.uploader::uploads_per_address", 500), 600],
+            "mercator.uploader.form.{$form->form_id}"
+                => [(int) config("mercator.uploader::uploads_per_form", 3000), 3600],
+        ];
+        foreach ($limits as $key => [$max, $seconds]) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                return response()->json(["error" => "Too many uploads. Please try again later."], 429);
+            }
+            RateLimiter::hit($key, $seconds);
         }
 
         // If form is restricted, require a valid ?user=TOKEN belonging to this form and active
