@@ -19,3 +19,4 @@
     - 00_90_00_qr_card_layout.php
 00.90.1:
     - 'Refuse uploads a browser or server would run.'
+00.90.2: "Show only harmless file types in the browser; protect the backend screens."

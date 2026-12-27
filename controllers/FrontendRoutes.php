@@ -157,6 +157,13 @@ class FrontendRoutes
                 );
             }
 
+            // The contents must not be a page or script, whatever the file is called.
+            if (preg_match('#html|svg|xml|javascript|php#i', (string) $file->getMimeType())
+                && !in_array($ext, ['docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'gpx', 'kml'])) {
+                Log::info("Mercator.Uploader: File contents not allowed, error 415");
+                return response()->json(["error" => "The contents of this file are not allowed."], 415);
+            }
+
             // Check file size
             if ($maxFileSize && $size > $maxFileSize) {
                 Log::info("Mercator.Uploader: File exceeds maximum size ($size), error 413");
@@ -432,9 +439,18 @@ class FrontendRoutes
             abort(404);
         }
 
-        return response()->file($disk->path($file->path), [
-            "Content-Type" => $file->mime_type ?: "application/octet-stream",
+        // The type was read from the file's contents, which the uploader controls. Only
+        // harmless types are shown in the browser; anything else is downloaded, so it
+        // can never run as a page on this site.
+        $mime = (string) $file->mime_type;
+        $showable = preg_match('#^(image/(jpeg|png|gif|webp|avif|heic|heif|bmp|tiff)|video/[\w.+-]+|audio/[\w.+-]+|application/pdf)$#', $mime);
+
+        $response = response()->file($disk->path($file->path), [
+            "Content-Type" => $showable ? $mime : "application/octet-stream",
+            "X-Content-Type-Options" => "nosniff",
         ]);
+
+        return $showable ? $response : $response->setContentDisposition("attachment", basename($file->path));
     }
 
     public function thumb($formToken, $fileToken, $userToken = null)

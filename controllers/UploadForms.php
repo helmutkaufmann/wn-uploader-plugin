@@ -15,6 +15,8 @@ class UploadForms extends Controller
         \Backend\Behaviors\RelationController::class,
     ];
 
+    public $requiredPermissions = ["mercator.uploader.manage"];
+
     public $listConfig = "config_list.yaml";
     public $formConfig = "config_form.yaml";
     public $relationConfig = "config_relation.yaml";
