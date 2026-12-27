@@ -17,4 +17,5 @@
 00.90.00:
     - Add qr_card_layout to forms, letting each form remember its chosen QR card print style.
     - 00_90_00_qr_card_layout.php
-
+00.90.1:
+    - 'Refuse uploads a browser or server would run.'

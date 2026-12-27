@@ -143,7 +143,11 @@ class FrontendRoutes
             $ext = strtolower($file->getClientOriginalExtension());
 
             // Check allowed types
-            if (!in_array($ext, $allowed)) {
+            // Files are served from the public media folder, so types a browser
+            // or server would run are refused whatever the form allows.
+            $runs = in_array($ext, ['php', 'phtml', 'phar', 'html', 'htm', 'xhtml', 'svg', 'js', 'mjs', 'xml', 'htaccess']);
+
+            if ($runs || !in_array($ext, $allowed)) {
                 Log::info("Mercator.Uploader: File type $ext not allowed, error 415");
                 return response()->json(
                     [
